@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import LandingScreen from './components/LandingScreen';
@@ -9,19 +9,43 @@ const appTheme = createTheme({
   palette: {
     mode: 'light',
     background: {
-      default: '#f5f5f7',
-      paper: '#ffffff',
+      default: '#F1F2F4',
+      paper: '#FFFFFF',
     },
     primary: {
-      main: '#0066cc',
+      main: '#0F5C4D',
+      dark: '#0B473B',
+      light: '#EBF3F1',
+      contrastText: '#FFFFFF',
     },
+    secondary: {
+      main: '#14171C',
+      contrastText: '#FFFFFF',
+    },
+    success: {
+      main: '#166534',
+    },
+    warning: {
+      main: '#9A5B13',
+    },
+    error: {
+      main: '#B42318',
+    },
+    divider: '#E2E5E9',
     text: {
-      primary: '#1d1d1f',
-      secondary: '#6e6e73',
+      primary: '#14171C',
+      secondary: '#5C6675',
     },
   },
+  shape: {
+    borderRadius: 10,
+  },
   typography: {
-    fontFamily: "'Anuphan Variable', 'Anuphan', sans-serif",
+    fontFamily: "'Anuphan Variable', 'Anuphan', ui-sans-serif, system-ui, sans-serif",
+    button: {
+      textTransform: 'none',
+      fontWeight: 600,
+    },
   },
   components: {
     MuiTextField: {
@@ -30,11 +54,61 @@ const appTheme = createTheme({
       },
       styleOverrides: {
         root: {
-          '& .MuiOutlinedInput-root': {
-            backgroundColor: '#ffffff',
-            '&:hover fieldset': {
-              borderColor: '#b8b8bd',
+          '& .MuiInputLabel-root': {
+            color: '#5C6675',
+            '&.Mui-focused': {
+              color: '#0F5C4D',
             },
+          },
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '10px',
+            backgroundColor: '#FBFBFC',
+            transition: 'background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease',
+            '& fieldset': {
+              borderColor: '#D5DAE0',
+              borderWidth: '1px',
+            },
+            '&:hover': {
+              backgroundColor: '#FFFFFF',
+            },
+            '&:hover fieldset': {
+              borderColor: '#B8C0CA',
+            },
+            '&.Mui-focused': {
+              backgroundColor: '#FFFFFF',
+              boxShadow: '0 0 0 3px rgba(15, 92, 77, 0.12)',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#0F5C4D',
+              borderWidth: '1.5px',
+            },
+          },
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: '10px',
+          backgroundColor: '#FBFBFC',
+          transition: 'background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease',
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#D5DAE0',
+            borderWidth: '1px',
+          },
+          '&:hover': {
+            backgroundColor: '#FFFFFF',
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#B8C0CA',
+          },
+          '&.Mui-focused': {
+            backgroundColor: '#FFFFFF',
+            boxShadow: '0 0 0 3px rgba(15, 92, 77, 0.12)',
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#0F5C4D',
+            borderWidth: '1.5px',
           },
         },
       },
@@ -45,10 +119,74 @@ const appTheme = createTheme({
       },
     },
     MuiButton: {
+      defaultProps: {
+        disableElevation: true,
+      },
+      styleOverrides: {
+        root: {
+          borderRadius: '10px',
+          textTransform: 'none',
+          fontWeight: 600,
+          boxShadow: 'none',
+          minHeight: 40,
+          '&:hover': {
+            boxShadow: 'none',
+          },
+        },
+        containedPrimary: {
+          backgroundColor: '#0F5C4D',
+          color: '#FFFFFF',
+          '&:hover': {
+            backgroundColor: '#0B473B',
+          },
+        },
+        outlined: {
+          borderColor: '#D5DAE0',
+          color: '#14171C',
+          '&:hover': {
+            borderColor: '#B8C0CA',
+            backgroundColor: '#F7F8FA',
+          },
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: '16px',
+          border: '1px solid #E2E5E9',
+          boxShadow: '0 20px 48px -16px rgba(20, 23, 28, 0.18)',
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          borderRadius: '12px',
+          border: '1px solid #E2E5E9',
+          boxShadow: '0 12px 32px -12px rgba(20, 23, 28, 0.14)',
+        },
+      },
+    },
+    MuiChip: {
       styleOverrides: {
         root: {
           borderRadius: '999px',
-          textTransform: 'none',
+          fontWeight: 600,
+        },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: '10px',
         },
       },
     },
@@ -150,6 +288,134 @@ const readDraft = (type, fallback) => {
   }
 };
 
+const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+
+const hasAnyText = (obj, ignoreKeys = []) => {
+  if (!obj || typeof obj !== 'object') return false;
+  return Object.entries(obj).some(([key, value]) => !ignoreKeys.includes(key) && hasText(value));
+};
+
+const hasListContent = (list, fields, predicate) => (
+  Array.isArray(list) && list.some((item) => (
+    item && typeof item === 'object' && (
+      fields.some((field) => hasText(item[field])) || (predicate ? predicate(item) : false)
+    )
+  ))
+);
+
+const hasResumeContent = (data) => {
+  if (!data || typeof data !== 'object') return false;
+  return Boolean(
+    hasAnyText(data.personalInfo) ||
+    hasText(data.summary) ||
+    hasText(data.targetRole) ||
+    hasText(data.jobDescription) ||
+    hasListContent(data.experience, ['company', 'position', 'startDate', 'endDate', 'description'], (item) => item.current === true) ||
+    hasListContent(data.education, ['institution', 'degree', 'field', 'startDate', 'endDate', 'gpa']) ||
+    hasListContent(data.skills, ['items', 'evidence']) ||
+    hasListContent(data.certifications, ['name', 'issuer', 'date', 'url']) ||
+    hasListContent(data.languages, ['language']) ||
+    hasListContent(data.projects, ['name', 'description', 'technologies', 'url']) ||
+    hasListContent(data.customSections, ['title', 'heading', 'content', 'details'])
+  );
+};
+
+const hasCVContent = (data) => {
+  if (!data || typeof data !== 'object') return false;
+  return Boolean(
+    hasAnyText(data.personalInfo) ||
+    hasText(data.profile) ||
+    hasListContent(data.education, ['institution', 'degree', 'field', 'startDate', 'endDate', 'thesis', 'advisor', 'gpa']) ||
+    hasListContent(data.experience, ['organization', 'company', 'position', 'startDate', 'endDate', 'description'], (item) => item.current === true) ||
+    hasListContent(data.publications, ['title', 'authors', 'journal', 'year', 'doi']) ||
+    hasListContent(data.research, ['title', 'role', 'institution', 'startDate', 'endDate', 'description']) ||
+    hasListContent(data.certifications, ['name', 'issuer', 'date', 'url']) ||
+    hasListContent(data.languages, ['language']) ||
+    hasListContent(data.teaching, ['course', 'institution', 'role', 'period']) ||
+    hasListContent(data.awards, ['title', 'organization', 'year', 'description']) ||
+    hasListContent(data.customSections, ['title', 'heading', 'content', 'details'])
+  );
+};
+
+const hasPortfolioContent = (data) => {
+  if (!data || typeof data !== 'object') return false;
+  const skills = Array.isArray(data.skills) ? data.skills : [];
+  const defaultSkills = defaultPortfolioData.skills;
+  const skillsEdited = skills.length !== defaultSkills.length || skills.some((skill, index) => {
+    const fallback = defaultSkills[index];
+    if (!fallback) return hasText(skill?.category) || hasText(skill?.items) || hasText(skill?.evidence);
+    return (
+      (skill?.category || '') !== fallback.category ||
+      (skill?.items || '') !== fallback.items ||
+      hasText(skill?.evidence)
+    );
+  });
+  return Boolean(
+    hasAnyText(data.personalInfo) ||
+    skillsEdited ||
+    hasListContent(data.projects, ['name', 'description', 'technologies', 'url']) ||
+    hasListContent(data.experience, ['company', 'position', 'startDate', 'endDate', 'description'], (item) => item.current === true)
+  );
+};
+
+const hasStudentContent = (data) => {
+  if (!data || typeof data !== 'object') return false;
+  const attachments = data.attachments || {};
+  return Boolean(
+    hasAnyText(data.personal) ||
+    hasAnyText(data.education) ||
+    hasListContent(data.activities, ['title', 'details', 'year']) ||
+    hasListContent(data.skills, ['name', 'evidence']) ||
+    hasListContent(data.references, ['name', 'relationship', 'phone', 'address']) ||
+    attachments.thaiTranscript?.id ||
+    attachments.englishTranscript?.id ||
+    (Array.isArray(attachments.certificates) && attachments.certificates.length > 0)
+  );
+};
+
+const readStoredJson = (key) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const readDraftStatus = () => {
+  const resumeSaved = readStoredJson(DOCUMENT_DRAFT_STORAGE_KEYS.resume);
+  const cvSaved = readStoredJson(DOCUMENT_DRAFT_STORAGE_KEYS.cv);
+  const portfolioSaved = readStoredJson(DOCUMENT_DRAFT_STORAGE_KEYS.portfolio);
+  const studentSaved = readStoredJson(STUDENT_DRAFT_STORAGE_KEY);
+
+  const hasResume = Boolean(
+    resumeSaved?.type === 'resume' && (
+      hasResumeContent(resumeSaved.versions?.th) ||
+      hasResumeContent(resumeSaved.versions?.en) ||
+      hasResumeContent(resumeSaved.data)
+    )
+  );
+  const hasCv = Boolean(
+    cvSaved?.type === 'cv' && (
+      hasCVContent(cvSaved.versions?.th) ||
+      hasCVContent(cvSaved.versions?.en) ||
+      hasCVContent(cvSaved.data)
+    )
+  );
+  const hasPortfolio = Boolean(
+    portfolioSaved?.type === 'portfolio' && hasPortfolioContent(portfolioSaved.data)
+  );
+  const hasStudent = Boolean(studentSaved && hasStudentContent(studentSaved));
+
+  return {
+    resume: hasResume,
+    cv: hasCv,
+    portfolio: hasPortfolio,
+    student: hasStudent,
+    studentInternship: hasStudent,
+  };
+};
+
 export default function App() {
   const [docType, setDocType] = useState(null); // Existing document modes and the isolated student internship workflow.
   const [resumeDraft, setResumeDraft] = useState(() => readVersionedDraft('resume', defaultResumeData));
@@ -249,8 +515,13 @@ export default function App() {
     }));
   };
 
+  const draftStatus = useMemo(
+    () => (docType ? { resume: false, cv: false, portfolio: false, student: false, studentInternship: false } : readDraftStatus()),
+    [docType, resumeDraft, cvDraft, portfolioData, studentData],
+  );
+
   const content = !docType ? (
-    <LandingScreen onSelect={handleSelect} />
+    <LandingScreen onSelect={handleSelect} draftStatus={draftStatus} />
   ) : (
       docType === 'studentInternship' ? (
         <Suspense fallback={<div className="editor-loading" role="status">Loading editor…</div>}>

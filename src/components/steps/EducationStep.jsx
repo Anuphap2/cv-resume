@@ -1,9 +1,9 @@
-import { Box, Typography, Grid, TextField, Button, Paper, IconButton, Chip } from '@mui/material';
-import { School as SchoolIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Box, Grid, TextField, Button, Paper, IconButton, Chip } from '@mui/material';
+import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useLanguage } from '../../i18n';
 
 export default function EducationStep({ data, onChange, docType }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const addEntry = () => {
     const base = {
       id: crypto.randomUUID(),
@@ -31,7 +31,7 @@ export default function EducationStep({ data, onChange, docType }) {
   };
 
   const handleEndYearChange = (id, value) => {
-    updateEntry(id, 'endDate', value.replace(/[^0-9a-zA-Zก-๙]/g, '').slice(0, 9));
+    updateEntry(id, 'endDate', value.replace(/[^0-9a-zA-Zก-๙-]/g, '').slice(0, 12));
   };
 
   const normalizeEndYear = (id, value) => {
@@ -40,52 +40,47 @@ export default function EducationStep({ data, onChange, docType }) {
       updateEntry(id, 'endDate', 'Present');
       return;
     }
+    if (/^\d{4}-\d{1,2}$/.test(trimmed)) {
+      updateEntry(id, 'endDate', trimmed);
+      return;
+    }
     updateEntry(id, 'endDate', trimmed.replace(/[^0-9]/g, '').slice(0, 4));
   };
 
   return (
     <Box sx={{ animation: 'fadeIn 0.3s ease-out' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-        <SchoolIcon sx={{ color: 'var(--accent)' }} />
-        <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
-          {t('education.title')}
-        </Typography>
-      </Box>
-      <Typography variant="body2" sx={{ color: 'var(--text-muted)', mb: 4 }}>
-        {docType === 'cv'
-          ? t('education.cvDescription')
-          : t('education.defaultDescription')}
-      </Typography>
-
       {data.map((entry, index) => (
         <Paper
           key={entry.id}
           variant="outlined"
           sx={{
-            p: 3,
-            mb: 3,
+            p: { xs: 2, sm: 3 },
+            mb: 2.5,
             backgroundColor: 'var(--bg-glass)',
             borderColor: 'var(--border)',
             position: 'relative',
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Chip 
-              label={`#${index + 1}`} 
-              size="small" 
-              sx={{ 
-                backgroundColor: 'var(--accent-bg)', 
-                color: 'var(--accent-light)', 
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Chip
+              label={`#${index + 1}`}
+              size="small"
+              sx={{
+                backgroundColor: 'var(--accent-bg)',
+                color: 'var(--accent-light)',
                 fontWeight: 600,
-                border: '1px solid var(--border-accent)' 
-              }} 
+                border: '1px solid var(--border-accent)',
+              }}
             />
             {data.length > 1 && (
-              <IconButton 
-                onClick={() => removeEntry(entry.id)} 
-                sx={{ 
+              <IconButton
+                onClick={() => removeEntry(entry.id)}
+                aria-label={language === 'th' ? `ลบประวัติการศึกษา #${index + 1}` : `Remove education #${index + 1}`}
+                sx={{
+                  minWidth: 44,
+                  minHeight: 44,
                   color: 'var(--text-muted)',
-                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' } 
+                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' },
                 }}
               >
                 <DeleteIcon fontSize="small" />
@@ -93,7 +88,7 @@ export default function EducationStep({ data, onChange, docType }) {
             )}
           </Box>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={2.5}>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
@@ -103,7 +98,7 @@ export default function EducationStep({ data, onChange, docType }) {
                 value={entry.institution || ''}
                 onChange={(e) => updateEntry(entry.id, 'institution', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -117,7 +112,7 @@ export default function EducationStep({ data, onChange, docType }) {
                 value={entry.degree || ''}
                 onChange={(e) => updateEntry(entry.id, 'degree', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -131,7 +126,7 @@ export default function EducationStep({ data, onChange, docType }) {
                 value={entry.field || ''}
                 onChange={(e) => updateEntry(entry.id, 'field', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -142,12 +137,12 @@ export default function EducationStep({ data, onChange, docType }) {
                 type="text"
                 inputMode="numeric"
                 label={t('education.startYear')}
-                placeholder="e.g. 2013"
+                placeholder={language === 'th' ? 'เช่น 2020' : 'e.g. 2020'}
                 value={entry.startDate || ''}
-                onChange={(e) => updateEntry(entry.id, 'startDate', e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                onChange={(e) => updateEntry(entry.id, 'startDate', e.target.value.replace(/[^0-9-]/g, '').slice(0, 7))}
                 slotProps={{
                   inputLabel: { shrink: true },
-                  htmlInput: { inputMode: 'numeric', pattern: '[0-9]*', maxLength: 4 },
+                  htmlInput: { maxLength: 7 },
                 }}
               />
             </Grid>
@@ -163,7 +158,7 @@ export default function EducationStep({ data, onChange, docType }) {
                 onBlur={(e) => normalizeEndYear(entry.id, e.target.value)}
                 slotProps={{
                   inputLabel: { shrink: true },
-                  htmlInput: { maxLength: 9 },
+                  htmlInput: { maxLength: 12 },
                 }}
               />
             </Grid>
@@ -177,7 +172,7 @@ export default function EducationStep({ data, onChange, docType }) {
                 value={entry.gpa || ''}
                 onChange={(e) => updateEntry(entry.id, 'gpa', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -193,7 +188,7 @@ export default function EducationStep({ data, onChange, docType }) {
                     value={entry.thesis || ''}
                     onChange={(e) => updateEntry(entry.id, 'thesis', e.target.value)}
                     slotProps={{
-                      inputLabel: { shrink: true }
+                      inputLabel: { shrink: true },
                     }}
                   />
                 </Grid>
@@ -206,7 +201,7 @@ export default function EducationStep({ data, onChange, docType }) {
                     value={entry.advisor || ''}
                     onChange={(e) => updateEntry(entry.id, 'advisor', e.target.value)}
                     slotProps={{
-                      inputLabel: { shrink: true }
+                      inputLabel: { shrink: true },
                     }}
                   />
                 </Grid>
@@ -222,7 +217,8 @@ export default function EducationStep({ data, onChange, docType }) {
         startIcon={<AddIcon />}
         onClick={addEntry}
         sx={{
-          py: 1.5,
+          py: 1.25,
+          minHeight: 44,
           borderStyle: 'dashed',
           borderColor: 'var(--border-light)',
           color: 'var(--text-secondary)',
@@ -231,7 +227,7 @@ export default function EducationStep({ data, onChange, docType }) {
             borderColor: 'var(--accent)',
             color: 'var(--accent-light)',
             backgroundColor: 'var(--accent-bg)',
-          }
+          },
         }}
       >
         {t('education.add')}

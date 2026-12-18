@@ -1,5 +1,5 @@
 import { Box, Typography, TextField, Button, IconButton, Divider } from '@mui/material';
-import { Settings as SettingsIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useLanguage } from '../../i18n';
 
 export default function SkillsStep({ data, onChange }) {
@@ -22,29 +22,21 @@ export default function SkillsStep({ data, onChange }) {
 
   return (
     <Box sx={{ animation: 'fadeIn 0.3s ease-out' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-        <SettingsIcon sx={{ color: 'var(--accent)' }} />
-        <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
-          {t('skills.title')}
-        </Typography>
-      </Box>
-      <Typography variant="body2" sx={{ color: 'var(--text-muted)', mb: 4 }}>
-        {t('skills.description')}
-      </Typography>
-
       {data.map((skill, index) => (
-        <Box key={skill.id} sx={{ py: 2.5, borderTop: index ? '1px solid var(--border)' : 0 }}>
+        <Box key={skill.id} sx={{ py: index ? 2.5 : 0, pb: 2.5, borderTop: index ? '1px solid var(--border)' : 0 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Typography variant="subtitle2" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>
               {skill.category || `${t('skills.group')} ${index + 1}`}
             </Typography>
             {data.length > 1 && (
-              <IconButton 
-                onClick={() => removeCategory(skill.id)} 
-                aria-label={t('skills.remove')}
-                sx={{ 
+              <IconButton
+                onClick={() => removeCategory(skill.id)}
+                aria-label={`${t('skills.remove')} #${index + 1}`}
+                sx={{
+                  minWidth: 44,
+                  minHeight: 44,
                   color: 'var(--text-muted)',
-                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' } 
+                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' },
                 }}
               >
                 <DeleteIcon fontSize="small" />
@@ -61,7 +53,7 @@ export default function SkillsStep({ data, onChange }) {
               value={skill.category || ''}
               onChange={(e) => updateCategory(skill.id, 'category', e.target.value)}
               slotProps={{
-                inputLabel: { shrink: true }
+                inputLabel: { shrink: true },
               }}
             />
 
@@ -75,7 +67,7 @@ export default function SkillsStep({ data, onChange }) {
               multiline
               minRows={2}
               slotProps={{
-                inputLabel: { shrink: true }
+                inputLabel: { shrink: true },
               }}
             />
             <TextField
@@ -101,7 +93,8 @@ export default function SkillsStep({ data, onChange }) {
         startIcon={<AddIcon />}
         onClick={addCategory}
         sx={{
-          py: 1.5,
+          py: 1.25,
+          minHeight: 44,
           borderStyle: 'dashed',
           borderColor: 'var(--border-light)',
           color: 'var(--text-secondary)',
@@ -110,7 +103,7 @@ export default function SkillsStep({ data, onChange }) {
             borderColor: 'var(--accent)',
             color: 'var(--accent-light)',
             backgroundColor: 'var(--accent-bg)',
-          }
+          },
         }}
       >
         {t('skills.add')}

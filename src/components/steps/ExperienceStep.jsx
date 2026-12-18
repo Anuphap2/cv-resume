@@ -1,9 +1,9 @@
-import { Box, Typography, Grid, TextField, Button, Paper, IconButton, FormControlLabel, Checkbox, Chip } from '@mui/material';
-import { Work as WorkIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Box, Grid, TextField, Button, Paper, IconButton, FormControlLabel, Checkbox, Chip } from '@mui/material';
+import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useLanguage } from '../../i18n';
 
 export default function ExperienceStep({ data, onChange, docType }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const addEntry = () => {
     onChange([
       ...data,
@@ -28,49 +28,44 @@ export default function ExperienceStep({ data, onChange, docType }) {
     onChange(data.map((e) => (e.id === id ? { ...e, [field]: value } : e)));
   };
 
+  const datePlaceholder = language === 'th' ? 'เช่น 2024-05 (YYYY-MM)' : 'e.g. 2024-05 (YYYY-MM)';
+  const dateHelper = language === 'th' ? 'รูปแบบ YYYY-MM หรือปี ค.ศ.' : 'Format YYYY-MM or year';
+  const presentLabel = language === 'th' ? 'ปัจจุบัน' : 'Present';
+
   return (
     <Box sx={{ animation: 'fadeIn 0.3s ease-out' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-        <WorkIcon sx={{ color: 'var(--accent)' }} />
-        <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
-          {docType === 'cv' ? t('experience.cvTitle') : t('experience.defaultTitle')}
-        </Typography>
-      </Box>
-      <Typography variant="body2" sx={{ color: 'var(--text-muted)', mb: 4 }}>
-        {docType === 'resume'
-          ? t('experience.resumeDescription')
-          : t('experience.defaultDescription')}
-      </Typography>
-
       {data.map((entry, index) => (
         <Paper
           key={entry.id}
           variant="outlined"
           sx={{
-            p: 3,
-            mb: 3,
+            p: { xs: 2, sm: 3 },
+            mb: 2.5,
             backgroundColor: 'var(--bg-glass)',
             borderColor: 'var(--border)',
             position: 'relative',
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Chip 
-              label={`#${index + 1}`} 
-              size="small" 
-              sx={{ 
-                backgroundColor: 'var(--accent-bg)', 
-                color: 'var(--accent-light)', 
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Chip
+              label={`#${index + 1}`}
+              size="small"
+              sx={{
+                backgroundColor: 'var(--accent-bg)',
+                color: 'var(--accent-light)',
                 fontWeight: 600,
-                border: '1px solid var(--border-accent)' 
-              }} 
+                border: '1px solid var(--border-accent)',
+              }}
             />
             {data.length > 1 && (
-              <IconButton 
-                onClick={() => removeEntry(entry.id)} 
-                sx={{ 
+              <IconButton
+                onClick={() => removeEntry(entry.id)}
+                aria-label={language === 'th' ? `ลบประสบการณ์ทำงาน #${index + 1}` : `Remove experience #${index + 1}`}
+                sx={{
+                  minWidth: 44,
+                  minHeight: 44,
                   color: 'var(--text-muted)',
-                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' } 
+                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' },
                 }}
               >
                 <DeleteIcon fontSize="small" />
@@ -78,7 +73,7 @@ export default function ExperienceStep({ data, onChange, docType }) {
             )}
           </Box>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
@@ -90,7 +85,7 @@ export default function ExperienceStep({ data, onChange, docType }) {
                   updateEntry(entry.id, docType === 'cv' ? 'organization' : 'company', e.target.value)
                 }
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -104,7 +99,7 @@ export default function ExperienceStep({ data, onChange, docType }) {
                 value={entry.position || ''}
                 onChange={(e) => updateEntry(entry.id, 'position', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -112,13 +107,16 @@ export default function ExperienceStep({ data, onChange, docType }) {
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
-                type="month"
+                type="text"
                 label={t('experience.startDate')}
                 variant="outlined"
+                placeholder={datePlaceholder}
+                helperText={dateHelper}
                 value={entry.startDate || ''}
-                onChange={(e) => updateEntry(entry.id, 'startDate', e.target.value)}
+                onChange={(e) => updateEntry(entry.id, 'startDate', e.target.value.slice(0, 16))}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
+                  htmlInput: { maxLength: 16 },
                 }}
               />
             </Grid>
@@ -126,14 +124,17 @@ export default function ExperienceStep({ data, onChange, docType }) {
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
-                type={entry.current ? 'text' : 'month'}
+                type="text"
                 label={t('experience.endDate')}
                 variant="outlined"
-                value={entry.current ? 'Present' : (entry.endDate || '')}
+                placeholder={entry.current ? presentLabel : datePlaceholder}
+                helperText={entry.current ? undefined : dateHelper}
+                value={entry.current ? presentLabel : (entry.endDate || '')}
                 disabled={entry.current}
-                onChange={(e) => updateEntry(entry.id, 'endDate', e.target.value)}
+                onChange={(e) => updateEntry(entry.id, 'endDate', e.target.value.slice(0, 16))}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
+                  htmlInput: { maxLength: 16 },
                 }}
               />
               <FormControlLabel
@@ -145,7 +146,7 @@ export default function ExperienceStep({ data, onChange, docType }) {
                   />
                 }
                 label={<span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('experience.current')}</span>}
-                sx={{ mt: 1 }}
+                sx={{ mt: 0.5, minHeight: 44 }}
               />
             </Grid>
 
@@ -160,7 +161,7 @@ export default function ExperienceStep({ data, onChange, docType }) {
                 value={entry.description || ''}
                 onChange={(e) => updateEntry(entry.id, 'description', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -174,7 +175,8 @@ export default function ExperienceStep({ data, onChange, docType }) {
         startIcon={<AddIcon />}
         onClick={addEntry}
         sx={{
-          py: 1.5,
+          py: 1.25,
+          minHeight: 44,
           borderStyle: 'dashed',
           borderColor: 'var(--border-light)',
           color: 'var(--text-secondary)',
@@ -183,7 +185,7 @@ export default function ExperienceStep({ data, onChange, docType }) {
             borderColor: 'var(--accent)',
             color: 'var(--accent-light)',
             backgroundColor: 'var(--accent-bg)',
-          }
+          },
         }}
       >
         {t('experience.add')}

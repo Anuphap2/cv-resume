@@ -1,9 +1,9 @@
-import { Box, Typography, Grid, TextField, Button, Paper, IconButton, Chip } from '@mui/material';
-import { WorkspacePremium as AwardIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Box, Grid, TextField, Button, Paper, IconButton, Chip } from '@mui/material';
+import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useLanguage } from '../../i18n';
 
 export default function CertificationsStep({ data, onChange }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const addEntry = () => {
     onChange([
       ...data,
@@ -28,45 +28,38 @@ export default function CertificationsStep({ data, onChange }) {
 
   return (
     <Box sx={{ animation: 'fadeIn 0.3s ease-out' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-        <AwardIcon sx={{ color: 'var(--accent)' }} />
-        <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
-          {t('certifications.title')}
-        </Typography>
-      </Box>
-      <Typography variant="body2" sx={{ color: 'var(--text-muted)', mb: 4 }}>
-        {t('certifications.description')}
-      </Typography>
-
       {data.map((entry, index) => (
         <Paper
           key={entry.id}
           variant="outlined"
           sx={{
-            p: 3,
-            mb: 3,
+            p: { xs: 2, sm: 3 },
+            mb: 2.5,
             backgroundColor: 'var(--bg-glass)',
             borderColor: 'var(--border)',
             position: 'relative',
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Chip 
-              label={`#${index + 1}`} 
-              size="small" 
-              sx={{ 
-                backgroundColor: 'var(--accent-bg)', 
-                color: 'var(--accent-light)', 
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Chip
+              label={`#${index + 1}`}
+              size="small"
+              sx={{
+                backgroundColor: 'var(--accent-bg)',
+                color: 'var(--accent-light)',
                 fontWeight: 600,
-                border: '1px solid var(--border-accent)' 
-              }} 
+                border: '1px solid var(--border-accent)',
+              }}
             />
             {data.length > 1 && (
-              <IconButton 
-                onClick={() => removeEntry(entry.id)} 
-                sx={{ 
+              <IconButton
+                onClick={() => removeEntry(entry.id)}
+                aria-label={language === 'th' ? `ลบใบรับรอง #${index + 1}` : `Remove credential #${index + 1}`}
+                sx={{
+                  minWidth: 44,
+                  minHeight: 44,
                   color: 'var(--text-muted)',
-                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' } 
+                  '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' },
                 }}
               >
                 <DeleteIcon fontSize="small" />
@@ -74,7 +67,7 @@ export default function CertificationsStep({ data, onChange }) {
             )}
           </Box>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={2.5}>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
@@ -84,7 +77,7 @@ export default function CertificationsStep({ data, onChange }) {
                 value={entry.name || ''}
                 onChange={(e) => updateEntry(entry.id, 'name', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -98,7 +91,7 @@ export default function CertificationsStep({ data, onChange }) {
                 value={entry.issuer || ''}
                 onChange={(e) => updateEntry(entry.id, 'issuer', e.target.value)}
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -128,7 +121,8 @@ export default function CertificationsStep({ data, onChange }) {
         startIcon={<AddIcon />}
         onClick={addEntry}
         sx={{
-          py: 1.5,
+          py: 1.25,
+          minHeight: 44,
           borderStyle: 'dashed',
           borderColor: 'var(--border-light)',
           color: 'var(--text-secondary)',
@@ -137,7 +131,7 @@ export default function CertificationsStep({ data, onChange }) {
             borderColor: 'var(--accent)',
             color: 'var(--accent-light)',
             backgroundColor: 'var(--accent-bg)',
-          }
+          },
         }}
       >
         {t('certifications.add')}
